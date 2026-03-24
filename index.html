@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>低保资格初步测算</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Microsoft YaHei", sans-serif;
+        }
+        body {
+            padding: 20px;
+            line-height: 1.6;
+            background-color: #f5f5f5;
+        }
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #eee;
+        }
+        .header p {
+            font-size: 14px;
+            color: #666;
+        }
+        h1 {
+            font-size: 24px;
+            margin-bottom: 10px;
+            color: #333;
+        }
+        .section {
+            margin-bottom: 25px;
+            padding: 20px;
+            background: #f9f9f9;
+            border-radius: 6px;
+        }
+        .section h2 {
+            font-size: 18px;
+            margin-bottom: 15px;
+            color: #444;
+            border-bottom: 1px solid #ddd;
+            padding-bottom: 8px;
+        }
+        .form-group {
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+        }
+        .form-group label {
+            width: 220px;
+            font-size: 14px;
+            color: #333;
+        }
+        .form-group input, .form-group select {
+            flex: 1;
+            padding: 8px 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+        .form-group input[type="number"] {
+            width: 200px;
+        }
+        .btn-container {
+            text-align: center;
+            margin: 30px 0;
+        }
+        #calculateBtn {
+            padding: 12px 30px;
+            background: #007bff;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+        #calculateBtn:hover {
+            background: #0056b3;
+        }
+        #result {
+            margin-top: 30px;
+            padding: 20px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            background: #fff;
+        }
+        #result h2 {
+            font-size: 20px;
+            margin-bottom: 15px;
+            color: #333;
+        }
+        .condition-item {
+            margin-bottom: 10px;
+            font-size: 14px;
+        }
+        .pass {
+            color: #0066cc;
+        }
+        .fail {
+            color: #dc3545;
+        }
+        .summary {
+            font-weight: bold;
+            margin: 20px 0;
+            font-size: 16px;
+        }
+        .disclaimer {
+            margin-top: 30px;
+            padding: 20px;
+            background: #f8f8f8;
+            border-radius: 6px;
+            font-size: 14px;
+            color: #666;
+        }
+        .disclaimer h3 {
+            font-size: 16px;
+            margin-bottom: 10px;
+            color: #333;
+        }
+        .disclaimer ul {
+            padding-left: 20px;
+        }
+        .disclaimer li {
+            margin-bottom: 8px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>低保资格初步测算</h1>
+            <p>本程序由云南省昭通市永善县细沙乡民政所开发（开发日期：20260323），仅供本单位内部初步测算，不具备任何官方审核、认定效力。</p>
+        </div>
+
+        <!-- 基础信息 -->
+        <div class="section">
+            <h2>一、基础信息</h2>
+            <div class="form-group">
+                <label>户籍类型：</label>
+                <select id="householdType">
+                    <option value="rural">农村</option>
+                    <option value="urban">城市</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>家庭成员数：</label>
+                <input type="number" id="familyMembers" min="1" value="1">
+            </div>
+            <div class="form-group">
+                <label>家庭中是否有劳动力：</label>
+                <select id="hasLabor">
+                    <option value="yes">是</option>
+                    <option value="no">否</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- 家庭年收入 -->
+        <div class="section">
+            <h2>二、家庭年收入</h2>
+            <div class="form-group">
+                <label>年工资性收入（元）：</label>
+                <input type="number" id="salaryIncome" min="0" value="0">
+            </div>
+            <div class="form-group">
+                <label>年经营净收入（元）：</label>
+                <input type="number" id="businessIncome" min="0" value="0">
+            </div>
+            <div class="form-group">
+                <label>年财产净收入（元）：</label>
+                <input type="number" id="propertyIncome" min="0" value="0">
+            </div>
+            <div class="form-group">
+                <label>年转移净收入（元）：</label>
+                <input type="number" id="transferIncome" min="0" value="0">
+            </div>
+            <div class="form-group">
+                <label>年不计入家庭收入的收入（元）：</label>
+                <input type="number" id="excludeIncome" min="0" value="0">
+            </div>
+        </div>
+
+        <!-- 家庭年刚性支出 -->
+        <div class="section">
+            <h2>三、家庭年刚性支出</h2>
+            <div class="form-group">
+                <label>年因残支出人数：</label>
+                <input type="number" id="disabilityPerson" min="0" value="0">
+                <label style="width: 120px;">因残支出金额（元）：</label>
+                <input type="number" id="disabilityCost" min="0" value="0">
+            </div>
+            <div class="form-group">
+                <label>年因病支出人数：</label>
+                <input type="number" id="illnessPerson" min="0" value="0">
+                <label style="width: 120px;">因病支出金额（元）：</label>
+                <input type="number" id="illnessCost" min="0" value="0">
+            </div>
+            <div class="form-group">
+                <label>年因学支出人数：</label>
+                <input type="number" id="educationPerson" min="0" value="0">
+                <label style="width: 120px;">因学支出金额（元）：</label>
+                <input type="number" id="educationCost" min="0" value="0">
+            </div>
+            <div class="form-group">
+                <label>年就业成本支出人数：</label>
+                <input type="number" id="employmentPerson" min="0" value="0">
+                <label style="width: 120px;">就业成本支出金额（元）：</label>
+                <input type="number" id="employmentCost" min="0" value="0">
+            </div>
+        </div>
+
+        <!-- 财产情况 -->
+        <div class="section">
+            <h2>四、财产情况</h2>
+            <div class="form-group">
+                <label>年人均金融资产金额（元）：</label>
+                <input type="number" id="perCapitaFinance" min="0" value="0">
+            </div>
+            <div class="form-group">
+                <label>是否12个月内购买使用5万元以上机动车辆/农机具：</label>
+                <select id="hasVehicle">
+                    <option value="no">否</option>
+                    <option value="yes">是</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>城镇购买居住用商品房套数：</label>
+                <input type="number" id="commercialHouse" min="0" value="0">
+            </div>
+            <div class="form-group">
+                <label>城镇购买非居住类用房套数：</label>
+                <input type="number" id="nonResidentialHouse" min="0" value="0">
+            </div>
+            <div class="form-group">
+                <label>是否注册登记公司/企业并实际经营：</label>
+                <select id="hasCompany">
+                    <option value="no">否</option>
+                    <option value="yes">是</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>公司/企业年经营净利润（元）：</label>
+                <input type="number" id="companyProfit" min="0" value="0">
+            </div>
+            <div class="form-group">
+                <label>是否家庭财产/生活水平明显高于低保标准：</label>
+                <select id="higherLivingStandard">
+                    <option value="no">否</option>
+                    <option value="yes">是</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="btn-container">
+            <button id="calculateBtn">开始测算</button>
+        </div>
+
+        <!-- 测算结果 -->
+        <div id="result">
+            <h2>测算结果</h2>
+            <div id="resultContent"></div>
+        </div>
+
+        <!-- 免责声明 -->
+        <div class="disclaimer">
+            <h3>【免责声明】</h3>
+            <ul>
+                <li>1、本低保资格初步测算程序仅为辅助测算、内部参考使用，所有计算结果均基于录入数据及预设公式自动生成，仅供本单位内部初步测算、工作参考之用，不具备任何官方审核、认定效力。</li>
+                <li>2、本程序为辅助工具，并非民政部门官方审核系统，计算结果不能作为低保资格、保障类别、补助金额的认定依据，最终以民政部门入户调查、家庭经济状况核对、民主评议及正式审核审批结论为准。</li>
+                <li>3、因数据录入错误、参数设置不当、公式逻辑局限或政策更新不及时等原因，程序可能存在计算偏差、疏漏，开发者不承担因使用本程序导致的任何直接或间接责任。</li>
+                <li>4、使用者应自行核对计算结果，自愿承担使用本工具所产生的全部风险。如与官方政策、审核结果存在差异，一律以现行民政救助政策及官方认定为准。</li>
+                <li>5、程序问题反馈：微信：abc139876345</li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        // 基础标准配置
+        const standards = {
+            rural: {
+                monthlyLowest: 560,       // 现行农村月低保标准
+                yearlyLowestLast: 6400,   // 上年农村年低保标准
+                disposableIncomeLast: 14500, // 上年农村人均可支配收入
+                lowIncomeLevels: {        // 农村低保档次
+                    A: 560,
+                    B: 336,
+                    C: 240
+                }
+            },
+            urban: {
+                monthlyLowest: 744,       // 现行城市月低保标准
+                yearlyLowestLast: 8820,   // 上年城市年低保标准
+                disposableIncomeLast: 35900, // 上年城镇人均可支配收入
+                lowIncomeLevels: {        // 城市低保档次
+                    A: 728,
+                    B: 508,
+                    C: 428,
+                    D: 348
+                }
+            }
+        };
+
+        // 计算按钮点击事件
+        document.getElementById('calculateBtn').addEventListener('click', function() {
+            calculateResult();
+        });
+
+        // 核心计算逻辑
+        function calculateResult() {
+            // 1. 获取输入数据
+            const householdType = document.getElementById('householdType').value;
+            const familyMembers = parseInt(document.getElementById('familyMembers').value);
+            const hasLabor = document.getElementById('hasLabor').value === 'yes';
+            const salaryIncome = parseFloat(document.getElementById('salaryIncome').value);
+            const businessIncome = parseFloat(document.getElementById('businessIncome').value);
+            const propertyIncome = parseFloat(document.getElementById('propertyIncome').value);
+            const transferIncome = parseFloat(document.getElementById('transferIncome').value);
+            const excludeIncome = parseFloat(document.getElementById('excludeIncome').value);
+            
+            // 刚性支出
+            const disabilityPerson = parseInt(document.getElementById('disabilityPerson').value);
+            const disabilityCost = parseFloat(document.getElementById('disabilityCost').value);
+            const illnessPerson = parseInt(document.getElementById('illnessPerson').value);
+            const illnessCost = parseFloat(document.getElementById('illnessCost').value);
+            const educationPerson = parseInt(document.getElementById('educationPerson').value);
+            const educationCost = parseFloat(document.getElementById('educationCost').value);
+            const employmentPerson = parseInt(document.getElementById('employmentPerson').value);
+            const employmentCost = parseFloat(document.getElementById('employmentCost').value);
+            
+            // 财产情况
+            const perCapitaFinance = parseFloat(document.getElementById('perCapitaFinance').value);
+            const hasVehicle = document.getElementById('hasVehicle').value === 'yes';
+            const commercialHouse = parseInt(document.getElementById('commercialHouse').value);
+            const nonResidentialHouse = parseInt(document.getElementById('nonResidentialHouse').value);
+            const hasCompany = document.getElementById('hasCompany').value === 'yes';
+            const companyProfit = parseFloat(document.getElementById('companyProfit').value);
+            const higherLivingStandard = document.getElementById('higherLivingStandard').value === 'yes';
+
+            // 2. 初始化结果和条件验证列表
+            let resultContent = '';
+            let conditionChecks = [];
+            let isEligible = true; // 默认符合，后续根据条件修改
+            let propertyCheckFailed = false; // 财产条件是否不通过
+
+            // 3. 财产条件验证
+            // 3.1 人均金融资产验证
+            const financeThreshold = standards[householdType].yearlyLowestLast * 2;
+            const financeCheck = perCapitaFinance < financeThreshold;
+            conditionChecks.push({
+                desc: `人均金融资产验证：录入金额${perCapitaFinance}元，标准为不超过${financeThreshold}元（上年低保年标准的2倍）`,
+                pass: financeCheck
+            });
+            if (!financeCheck) propertyCheckFailed = true;
+
+            // 3.2 机动车辆验证
+            const vehicleCheck = !hasVehicle;
+            conditionChecks.push({
+                desc: `机动车辆验证：${hasVehicle ? '存在' : '不存在'}12个月内购买使用5万元以上机动车辆/农机具，标准为不得存在此类情况`,
+                pass: vehicleCheck
+            });
+            if (!vehicleCheck) propertyCheckFailed = true;
+
+            // 3.3 商品房验证
+            let houseThreshold = householdType === 'rural' ? 1 : 2;
+            const houseCheck = commercialHouse < houseThreshold;
+            conditionChecks.push({
+                desc: `${householdType === 'rural' ? '农村' : '城市'}低保商品房验证：拥有${commercialHouse}套城镇居住用商品房，标准为${householdType === 'rural' ? '少于1套' : '少于2套'}`,
+                pass: houseCheck
+            });
+            if (!houseCheck) propertyCheckFailed = true;
+
+            // 3.4 非居住用房验证
+            const nonResiCheck = nonResidentialHouse < 1;
+            conditionChecks.push({
+                desc: `非居住用房验证：拥有${nonResidentialHouse}套城镇非居住类用房，标准为少于1套`,
+                pass: nonResiCheck
+            });
+            if (!nonResiCheck) propertyCheckFailed = true;
+
+            // 3.5 公司经营净利润验证
+            let companyProfitCheck = true;
+            if (hasCompany) {
+                const profitThreshold = standards[householdType].disposableIncomeLast * 2;
+                companyProfitCheck = companyProfit < profitThreshold;
+                conditionChecks.push({
+                    desc: `公司净利润验证：公司年净利润${companyProfit}元，标准为不超过${profitThreshold}元（上年${householdType === 'rural' ? '农村' : '城镇'}人均可支配收入的2倍）`,
+                    pass: companyProfitCheck
+                });
+                if (!companyProfitCheck) propertyCheckFailed = true;
+            }
+
+            // 3.6 生活水平验证
+            const livingStandardCheck = !higherLivingStandard;
+            conditionChecks.push({
+                desc: `生活水平验证：${higherLivingStandard ? '存在' : '不存在'}财产/生活水平明显高于低保标准的情况，标准为不得存在此类情况`,
+                pass: livingStandardCheck
+            });
+            if (!livingStandardCheck) propertyCheckFailed = true;
+
+            // 4. 收入和支出计算
+            // 4.1 家庭年收入总额
+            const totalIncome = salaryIncome + businessIncome + propertyIncome + transferIncome;
+            resultContent += `<p>家庭年收入总额：${totalIncome.toFixed(2)}元（工资性${salaryIncome} + 经营净${businessIncome} + 财产净${propertyIncome} + 转移净${transferIncome}）</p>`;
+
+            // 4.2 刚性支出计算（每人每项最高扣减上年低保年标准的2倍）
+            const maxPerPersonCost = standards[householdType].yearlyLowestLast * 2;
+            
+            // 因残支出扣减
+            const disabilityCostCalc = Math.min(disabilityCost, disabilityPerson * maxPerPersonCost);
+            // 因病支出扣减
+            const illnessCostCalc = Math.min(illnessCost, illnessPerson * maxPerPersonCost);
+            // 因学支出扣减
+            const educationCostCalc = Math.min(educationCost, educationPerson * maxPerPersonCost);
+            // 就业成本扣减
+            const employmentCostCalc = Math.min(employmentCost, employmentPerson * maxPerPersonCost);
+            
+            const totalRigidCost = disabilityCostCalc + illnessCostCalc + educationCostCalc + employmentCostCalc;
+            resultContent += `<p>家庭年刚性支出总额：${totalRigidCost.toFixed(2)}元（因残扣减${disabilityCostCalc} + 因病扣减${illnessCostCalc} + 因学扣减${educationCostCalc} + 就业成本扣减${employmentCostCalc}）</p>`;
+            resultContent += `<p>注：每人每项刚性支出最高扣减额度为${maxPerPersonCost}元（上年低保年标准的2倍）</p>`;
+
+            // 4.3 纯收入计算
+            const netIncome = totalIncome - totalRigidCost;
+            const perCapitaNetIncomeYear = netIncome / familyMembers;
+            const perCapitaNetIncomeMonth = perCapitaNetIncomeYear / 12;
+            resultContent += `<p>家庭年纯收入：${netIncome.toFixed(2)}元</p>`;
+            resultContent += `<p>人均年纯收入：${perCapitaNetIncomeYear.toFixed(2)}元</p>`;
+            resultContent += `<p>人均月纯收入：${perCapitaNetIncomeMonth.toFixed(2)}元</p>`;
+
+            // 4.4 收入资格验证
+            const monthlyLowest = standards[householdType].monthlyLowest;
+            const incomeCheck = perCapitaNetIncomeMonth < monthlyLowest;
+            conditionChecks.push({
+                desc: `收入资格验证：人均月纯收入${perCapitaNetIncomeMonth.toFixed(2)}元，${householdType === 'rural' ? '农村' : '城市'}低保月标准为${monthlyLowest}元，标准为人均月纯收入低于低保月标准`,
+                pass: incomeCheck
+            });
+
+            // 5. 综合资格判断
+            if (propertyCheckFailed || !incomeCheck) {
+                isEligible = false;
+            }
+
+            // 6. 生成条件验证结果
+            resultContent += '<h3 style="margin: 15px 0;">条件验证详情：</h3>';
+            conditionChecks.forEach(check => {
+                resultContent += `<div class="condition-item ${check.pass ? 'pass' : 'fail'}">${check.desc} → ${check.pass ? '符合' : '不符合'}</div>`;
+            });
+
+            // 7. 生成最终结论
+            resultContent += '<div class="summary" style="margin-top: 20px;">';
+            if (!isEligible) {
+                // 不符合条件
+                let failReasons = [];
+                if (propertyCheckFailed) failReasons.push('财产条件不符合要求');
+                if (!incomeCheck) failReasons.push(`人均月纯收入(${perCapitaNetIncomeMonth.toFixed(2)}元)高于${householdType === 'rural' ? '农村' : '城市'}低保月标准(${monthlyLowest}元)`);
+                
+                resultContent += `<span class="fail">原则上不符合低保条件</span>，原因：${failReasons.join('、')}。`;
+            } else {
+                // 符合条件，计算低保类型和人数
+                resultContent += `<span class="pass">符合低保条件</span>，原因：财产条件全部符合要求，且人均月纯收入(${perCapitaNetIncomeMonth.toFixed(2)}元)低于${householdType === 'rural' ? '农村' : '城市'}低保月标准(${monthlyLowest}元)。<br>`;
+                
+                // 计算家庭月补差金额
+                const monthlySupplement = (monthlyLowest - perCapitaNetIncomeMonth) * familyMembers;
+                resultContent += `家庭月补差金额：${monthlySupplement.toFixed(2)}元<br>`;
+                
+                // 确定低保类型和人数（从低到高匹配）
+                const levels = standards[householdType].lowIncomeLevels;
+                const levelKeys = Object.keys(levels).sort((a, b) => levels[a] - levels[b]); // 按补助金额升序排列
+                let selectedLevel = '';
+                let selectedPersonCount = 0;
+                let minDifference = Infinity;
+
+                // 排除A类（如果有劳动力）
+                const availableLevels = hasLabor ? levelKeys.filter(key => key !== 'A') : levelKeys;
+
+                // 遍历可能的人数和档次
+                for (let i = 1; i <= familyMembers; i++) {
+                    for (const level of availableLevels) {
+                        const total = levels[level] * i;
+                        const difference = Math.abs(total - monthlySupplement);
+                        if (difference < minDifference) {
+                            minDifference = difference;
+                            selectedLevel = level;
+                            selectedPersonCount = i;
+                        }
+                    }
+                }
+
+                resultContent += `建议低保类型：${householdType === 'rural' ? '农村' : '城市'}${selectedLevel}类（月补助${levels[selectedLevel]}元/人）<br>`;
+                resultContent += `建议享受低保人数：${selectedPersonCount}人（家庭总人数${familyMembers}人）<br>`;
+                resultContent += `预计月补助总额：${(levels[selectedLevel] * selectedPersonCount).toFixed(2)}元`;
+            }
+            resultContent += '</div>';
+
+            // 8. 渲染结果
+            document.getElementById('resultContent').innerHTML = resultContent;
+        }
+    </script>
+</body>
+</html>
